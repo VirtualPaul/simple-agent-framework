@@ -1,7 +1,7 @@
 from functools import lru_cache
 import os
 from typing import Optional, Any, Dict, List
-from dotenv import load_dotenv
+from dotenv import load_dotenv, find_dotenv
 from dataclasses import dataclass, field
 from .models import VerbosityLevel
 from .llm.models import LLMConfig
@@ -33,7 +33,10 @@ class AgentConfiguration:
             required_keys: List of required API key names to load from env
             optional_keys: Dict of optional key names to their default values
         """
-        load_dotenv()
+        # 1) load global/shared first
+        load_dotenv(os.path.expanduser("~/.config/secrets/myapps.env"), override=False)
+        # 2) then load per-app .env (if present) to override selectively
+        load_dotenv(find_dotenv(usecwd=True), override=True)
         
         # Load required API keys
         api_keys = {}

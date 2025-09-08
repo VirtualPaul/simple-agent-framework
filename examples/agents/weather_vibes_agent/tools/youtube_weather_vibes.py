@@ -1,7 +1,7 @@
 import aiohttp
 import os
 from typing import Dict, Any, List, Optional
-from dotenv import load_dotenv
+from dotenv import load_dotenv, find_dotenv
 from agent_framework.tools.base import BaseTool
 from agent_framework.models import ToolMetadata
 from .schemas import YoutubeWeatherVibesInput, YoutubeWeatherVibesOutput
@@ -33,7 +33,10 @@ class YoutubeWeatherVibesTool(BaseTool):
         Returns:
             Dictionary containing weather information and matching YouTube videos
         """
-        load_dotenv()
+        # 1) load global/shared first
+        load_dotenv(os.path.expanduser("~/.config/secrets/myapps.env"), override=False)
+        # 2) then load per-app .env (if present) to override selectively
+        load_dotenv(find_dotenv(usecwd=True), override=True)
         
         # First priority: check if individual parameters were provided
         if weather_condition is None or temperature is None:

@@ -2,7 +2,7 @@ import aiohttp
 import os
 import json
 from typing import Dict, Any, List, Optional
-from dotenv import load_dotenv
+from dotenv import load_dotenv, find_dotenv
 from pydantic import BaseModel, Field
 from agent_framework.tools.base import BaseTool
 from agent_framework.models import ToolMetadata

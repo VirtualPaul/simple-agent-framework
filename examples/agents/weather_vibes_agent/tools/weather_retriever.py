@@ -1,7 +1,7 @@
 import aiohttp
 import os
 from typing import Dict, Any, List
-from dotenv import load_dotenv
+from dotenv import load_dotenv, find_dotenv
 from agent_framework.tools.base import BaseTool
 from agent_framework.models import ToolMetadata
 from .schemas import WeatherRetrieverInput, WeatherRetrieverOutput, WeatherRetrieverMetadata
@@ -22,7 +22,10 @@ class WeatherRetrieverTool(BaseTool):
 
     async def execute(self, location: str) -> Dict[str, Any]:
         """Get weather data for location"""
-        load_dotenv()
+        # 1) load global/shared first
+        load_dotenv(os.path.expanduser("~/.config/secrets/myapps.env"), override=False)
+        # 2) then load per-app .env (if present) to override selectively
+        load_dotenv(find_dotenv(usecwd=True), override=True)
         api_key = os.getenv("WEATHER_API_KEY")
         if not api_key:
             raise ValueError("WEATHER_API_KEY environment variable is required")

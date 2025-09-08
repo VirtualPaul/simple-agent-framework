@@ -2,7 +2,7 @@ from typing import Any, Dict, List, Optional, AsyncGenerator, Type, TypeVar
 from openai import AsyncOpenAI
 from pydantic import BaseModel
 import os
-from dotenv import load_dotenv
+from dotenv import load_dotenv, find_dotenv
 
 from .base import LLMProvider
 from .models import LLMMessage, LLMResponse, LLMConfig
@@ -20,7 +20,10 @@ class OpenAIProvider(LLMProvider):
         super().__init__(config)
         
         # Load environment variables
-        load_dotenv()
+        # 1) load global/shared first
+        load_dotenv(os.path.expanduser("~/.config/secrets/myapps.env"), override=False)
+        # 2) then load per-app .env (if present) to override selectively
+        load_dotenv(find_dotenv(usecwd=True), override=True)
         
         # Use provided API key or load from environment
         self.api_key = os.getenv("OPENAI_API_KEY")

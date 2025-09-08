@@ -1,3 +1,4 @@
+import os
 from __future__ import annotations
 from galileo_observe import ObserveWorkflows
 from agent_framework.utils.logging import AgentLogger
@@ -6,11 +7,17 @@ from typing import Any, List, Optional, Dict, TYPE_CHECKING
 from agent_framework.models import ToolContext
 import dotenv
 
+
+
 from .utils import GalileoLogger, AsyncWorkflowWrapper
 if TYPE_CHECKING:
     from .GalileoAgentLogger import AsyncWorkflowWrapper
 
-dotenv.load_dotenv()
+# 1) load global/shared first (won’t override anything already set)
+dotenv.load_dotenv(os.path.expanduser("~/.config/secrets/myapps.env"), override=False)
+
+# 2) then load per-app .env (nearest one found walking up from cwd), override selectively
+dotenv.load_dotenv(dotenv.find_dotenv(usecwd=True), override=True)
 
 observe_logger = ObserveWorkflows(project_name="observe-travel-agent")
 

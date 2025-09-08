@@ -7,11 +7,16 @@ from typing import Any, List, Optional, Dict, Sequence, Union, TYPE_CHECKING
 from agent_framework.models import ToolContext
 from agent_framework.llm.models import LLMMessage
 import dotenv
+import os
 from .utils import Event, EventQueue, GalileoLogger, AsyncWorkflowWrapper
 if TYPE_CHECKING:
     from .GalileoAgentLogger import AsyncWorkflowWrapper
 
-dotenv.load_dotenv()
+# 1) load global/shared first (won’t override anything already set)
+dotenv.load_dotenv(os.path.expanduser("~/.config/secrets/myapps.env"), override=False)
+
+# 2) then load per-app .env (nearest one found walking up from cwd), override selectively
+dotenv.load_dotenv(dotenv.find_dotenv(usecwd=True), override=True)
 
 class GalileoAgentLogger(AgentLogger):
     """Main logger interface for the agent"""

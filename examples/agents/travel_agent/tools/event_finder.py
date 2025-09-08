@@ -2,7 +2,7 @@ import aiohttp
 import os
 from typing import Dict, Any, List, Optional
 from datetime import datetime, timedelta
-from dotenv import load_dotenv
+from dotenv import load_dotenv, find_dotenv
 from agent_framework.tools.base import BaseTool
 from agent_framework.models import ToolMetadata
 
@@ -117,7 +117,10 @@ class EventFinderTool(BaseTool):
     ) -> Dict[str, Any]:
         """Find events based on location and criteria"""
         # Load environment variables
-        load_dotenv()
+        # 1) load global/shared first
+        load_dotenv(os.path.expanduser("~/.config/secrets/myapps.env"), override=False)
+        # 2) then load per-app .env (if present) to override selectively
+        load_dotenv(find_dotenv(usecwd=True), override=True)
         api_key = os.getenv("TICKETMASTER_API_KEY")
         if not api_key:
             raise ValueError("TICKETMASTER_API_KEY environment variable is required")
